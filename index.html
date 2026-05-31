@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MigraineSup — ข้อมูลอาหารเสริมไมเกรน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=DM+Serif+Display&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --bg:       #F7F5F0;
+  --surface:  #FFFFFF;
+  --border:   #E4E0D8;
+  --border-md:#C8C4BC;
+  --text:     #1C1A17;
+  --muted:    #6B6760;
+  --hint:     #A09C97;
+
+  --teal:     #0A6B52;
+  --teal-lt:  #E0F4EE;
+  --teal-md:  #1D9E75;
+  --coral:    #8C3520;
+  --coral-lt: #FAE8E3;
+  --blue:     #1A4F8A;
+  --blue-lt:  #E3EEF9;
+  --amber:    #7A4A0A;
+  --amber-lt: #FDF0D8;
+  --green:    #2D5A1B;
+  --green-lt: #EAF4DC;
+  --pur:      #3D2F9A;
+  --pur-lt:   #EDEAFC;
+
+  --radius:   10px;
+  --radius-lg:14px;
+  --radius-xl:20px;
+
+  font-family: 'Sarabun', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+.hidden { display: none !important; }
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: .02em;
+}
+.tag-a   { background: var(--green-lt); color: var(--green); }
+.tag-b   { background: var(--amber-lt); color: var(--amber); }
+.tag-min { background: var(--blue-lt);  color: var(--blue);  }
+.tag-vit { background: var(--pur-lt);   color: var(--pur);   }
+.tag-her { background: var(--green-lt); color: var(--green); }
+.tag-pub { background: var(--teal-lt);  color: var(--teal);  }
+.tag-hcp { background: var(--coral-lt); color: var(--coral); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 500; padding: 4px 12px;
+  border-radius: 20px; border: none; cursor: pointer;
+  transition: opacity .12s;
+}
+.chip:hover { opacity: .82; }
+.chip-teal { background: var(--teal); color: #fff; }
+.chip-coral { background: var(--coral); color: #fff; }
+.chip-outline {
+  background: transparent;
+  border: 1px solid var(--border-md);
+  color: var(--muted);
+}
+.chip-outline.on {
+  background: var(--pur-lt);
+  border-color: var(--pur);
+  color: var(--pur);
+}
+
+button { cursor: pointer; font-family: inherit; }
+
+/* ═══════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════ */
+#topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+}
+.logo {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px;
+  color: var(--text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--teal); display: flex; align-items: center;
+  justify-content: center;
+}
+.logo-mark svg { width:16px; height:16px; stroke:#fff; fill:none; stroke-width:2; }
+
+.search-wrap {
+  flex: 1; max-width: 280px; position: relative;
+  display: flex; align-items: center;
+}
+.search-wrap svg {
+  position: absolute; left: 10px; width:15px; height:15px;
+  stroke: var(--hint); fill:none; stroke-width:2;
+}
+#search-input {
+  width: 100%; padding: 7px 12px 7px 32px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 13px;
+  font-family: inherit; color: var(--text); outline: none;
+  transition: border-color .15s;
+}
+#search-input:focus { border-color: var(--teal); }
+
+.nav-tabs { display: flex; gap: 2px; margin-left: auto; align-items: center; }
+.nav-tab {
+  padding: 5px 14px; border-radius: var(--radius);
+  background: transparent; border: none;
+  font-size: 13px; color: var(--muted); font-family: inherit;
+  transition: all .12s;
+}
+.nav-tab:hover { background: var(--bg); color: var(--text); }
+.nav-tab.active { background: var(--bg); color: var(--text); font-weight: 500; }
+
+#mode-btn {
+  padding: 6px 14px; border-radius: 20px; border: none;
+  font-size: 12px; font-weight: 500; font-family: inherit;
+  display: flex; align-items: center; gap: 5px;
+  transition: all .15s;
+}
+.mode-pub-style { background: var(--teal-lt); color: var(--teal); }
+.mode-hcp-style { background: var(--coral-lt); color: var(--coral); }
+#mode-btn svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2.5; }
+
+/* ═══════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════ */
+.screen { display: none; }
+.screen.active { display: block; }
+
+.page { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ═══════════════════════════════════════════
+   LANDING
+═══════════════════════════════════════════ */
+#screen-landing {
+  min-height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 40px 20px;
+}
+#screen-landing.active { display: flex; }
+
+.landing-logo {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: var(--teal); display: flex; align-items: center;
+  justify-content: center; margin-bottom: 20px;
+}
+.landing-logo svg { width:32px; height:32px; stroke:#fff; fill:none; stroke-width:1.8; }
+
+.landing-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px; font-weight: 400;
+  text-align: center; margin-bottom: 6px; line-height: 1.3;
+}
+.landing-sub {
+  font-size: 14px; color: var(--muted);
+  text-align: center; margin-bottom: 36px; line-height: 1.7;
+  max-width: 400px;
+}
+
+.aud-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; width: 100%; max-width: 520px; margin-bottom: 32px;
+}
+.aud-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 24px 20px;
+  cursor: pointer; transition: border-color .15s, transform .12s;
+  text-align: left;
+}
+.aud-card:hover { transform: translateY(-2px); }
+.aud-card.pub:hover { border-color: var(--teal-md); }
+.aud-card.hcp:hover { border-color: var(--coral); }
+.aud-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.aud-icon svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.aud-card.pub .aud-icon { background: var(--teal-lt); color: var(--teal); }
+.aud-card.hcp .aud-icon { background: var(--coral-lt); color: var(--coral); }
+.aud-name { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.aud-desc { font-size: 12px; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+.aud-cta {
+  width: 100%; padding: 8px; border-radius: var(--radius);
+  border: none; font-size: 13px; font-weight: 500;
+  font-family: inherit; transition: opacity .12s;
+}
+.aud-cta:hover { opacity: .85; }
+.aud-card.pub .aud-cta { background: var(--teal); color: #fff; }
+.aud-card.hcp .aud-cta { background: var(--coral); color: #fff; }
+
+.landing-stats {
+  display: flex; gap: 24px;
+  font-size: 13px; color: var(--muted);
+}
+.landing-stats strong { color: var(--text); font-size: 20px; display: block; font-weight: 500; }
+
+/* ═══════════════════════════════════════════
+   LIBRARY
+═══════════════════════════════════════════ */
+.page-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px; font-weight: 400; margin-bottom: 4px;
+}
+.page-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+
+.supp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.supp-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 18px;
+  cursor: pointer; transition: border-color .15s, transform .12s;
+}
+.supp-card:hover { border-color: var(--border-md); transform: translateY(-2px); }
+
+.supp-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 12px;
+}
+.supp-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.supp-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+.supp-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.no-results {
+  grid-column: 1/-1; text-align: center;
+  padding: 48px 0; color: var(--muted); font-size: 14px;
+}
+
+/* ═══════════════════════════════════════════
+   DETAIL
+═══════════════════════════════════════════ */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--muted); background: none; border: none;
+  padding: 0; margin-bottom: 20px; transition: color .12s;
+}
+.back-link:hover { color: var(--text); }
+.back-link svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; }
+
+.detail-hero {
+  display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px;
+}
+.detail-icon {
+  width: 72px; height: 72px; border-radius: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 36px;
+}
+.detail-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; font-weight: 400; margin-bottom: 4px;
+}
+.detail-en { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.d-block {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 12px;
+}
+.d-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .07em;
+  color: var(--hint); text-transform: uppercase; margin-bottom: 8px;
+}
+.d-text { font-size: 14px; line-height: 1.7; color: var(--text); }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.info-cell {
+  background: var(--bg); border-radius: var(--radius);
+  padding: 12px 14px; border: 1px solid var(--border);
+}
+.info-lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.info-val { font-size: 14px; font-weight: 600; color: var(--text); }
+
+.alert {
+  border-radius: var(--radius-lg); padding: 14px 16px;
+  font-size: 13px; line-height: 1.65; margin-bottom: 12px;
+  border: 1px solid transparent;
+}
+.alert-warn { background: var(--amber-lt); color: var(--amber); border-color: #E8C98A; }
+.alert-info { background: var(--blue-lt); color: var(--blue); border-color: #A8C8EE; }
+.alert-teal { background: var(--teal-lt); color: var(--teal); border-color: #8ED4BC; }
+
+.faq-item {
+  border-bottom: 1px solid var(--border); padding: 12px 0; cursor: pointer;
+}
+.faq-item:last-child { border: none; padding-bottom: 0; }
+.faq-q {
+  font-size: 14px; font-weight: 500; display: flex;
+  justify-content: space-between; align-items: center; color: var(--text);
+}
+.faq-q svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; flex-shrink:0; transition: transform .2s; }
+.faq-a { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.65; display: none; }
+
+.ref-list { list-style: none; }
+.ref-list li {
+  font-size: 12px; color: var(--muted); padding: 6px 0;
+  border-bottom: 1px solid var(--border); line-height: 1.5;
+  font-family: 'DM Mono', monospace;
+}
+.ref-list li:last-child { border: none; }
+
+.meta-footer {
+  font-size: 12px; color: var(--hint); border-top: 1px solid var(--border);
+  padding-top: 12px; margin-top: 4px; line-height: 1.8;
+}
+
+/* ═══════════════════════════════════════════
+   RESEARCH
+═══════════════════════════════════════════ */
+.res-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 12px;
+}
+.res-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+.res-authors { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.res-journal {
+  font-size: 11px; font-family: 'DM Mono', monospace;
+  color: var(--hint); margin-bottom: 8px;
+}
+.res-abstract { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+/* ═══════════════════════════════════════════
+   CMS PANEL
+═══════════════════════════════════════════ */
+#cms-toggle-btn {
+  position: fixed; bottom: 24px; right: 24px; z-index: 200;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--text); border: none; color: #fff;
+  display: none; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .15s;
+}
+#cms-toggle-btn:hover { transform: scale(1.08); }
+#cms-toggle-btn svg { width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2; }
+
+#cms-panel {
+  position: fixed; bottom: 84px; right: 24px; z-index: 200;
+  width: 420px; max-height: 78vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 0;
+  box-shadow: 0 8px 40px rgba(0,0,0,.12);
+  display: none;
+}
+.cms-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--text); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+.cms-header-title {
+  font-size: 14px; font-weight: 600; color: #fff;
+  display: flex; align-items: center; gap: 7px;
+}
+.cms-header-title svg { width:16px; height:16px; stroke:#fff; fill:none; stroke-width:2; }
+.cms-close {
+  background: rgba(255,255,255,.15); border: none; color: #fff;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cms-close svg { width:14px; height:14px; stroke:#fff; fill:none; stroke-width:2.5; }
+
+.cms-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.cms-tab {
+  flex: 1; padding: 10px; border: none; background: transparent;
+  font-size: 12px; font-weight: 500; color: var(--muted);
+  font-family: inherit; cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .12s;
+}
+.cms-tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+.cms-body { padding: 16px 20px; }
+
+.cms-list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border); margin-bottom: 8px;
+  background: var(--bg); cursor: pointer; transition: border-color .12s;
+}
+.cms-list-item:hover { border-color: var(--border-md); }
+.cms-item-name { font-size: 13px; font-weight: 500; }
+.cms-item-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.cms-item-actions { display: flex; gap: 6px; }
+.cms-icon-btn {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .12s;
+}
+.cms-icon-btn:hover { background: var(--bg); border-color: var(--border-md); }
+.cms-icon-btn svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2; }
+.cms-icon-btn.del:hover { background: #FEE2E2; border-color: #FCA5A5; color: #DC2626; }
+
+.cms-form { display: flex; flex-direction: column; gap: 10px; }
+.form-row { display: flex; flex-direction: column; gap: 4px; }
+.form-row label {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.form-row input, .form-row select, .form-row textarea {
+  padding: 8px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 13px;
+  font-family: inherit; color: var(--text); background: var(--bg);
+  outline: none; transition: border-color .15s;
+  width: 100%;
+}
+.form-row textarea { resize: vertical; min-height: 72px; }
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+  border-color: var(--teal); background: var(--surface);
+}
+.form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.form-section-title {
+  font-size: 11px; font-weight: 700; color: var(--hint);
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 8px 0 4px; border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.cms-actions {
+  display: flex; gap: 8px; margin-top: 4px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.btn-save {
+  flex: 1; padding: 9px; background: var(--teal);
+  color: #fff; border: none; border-radius: var(--radius);
+  font-size: 13px; font-weight: 500; font-family: inherit;
+  cursor: pointer; transition: opacity .12s;
+}
+.btn-save:hover { opacity: .88; }
+.btn-cancel {
+  padding: 9px 16px; background: transparent;
+  border: 1px solid var(--border); color: var(--muted);
+  border-radius: var(--radius); font-size: 13px;
+  font-family: inherit; cursor: pointer; transition: all .12s;
+}
+.btn-cancel:hover { background: var(--bg); color: var(--text); }
+.btn-add-new {
+  width: 100%; padding: 9px;
+  background: var(--text); color: #fff; border: none;
+  border-radius: var(--radius); font-size: 13px; font-weight: 500;
+  font-family: inherit; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; gap: 6px;
+  transition: opacity .12s; margin-top: 4px;
+}
+.btn-add-new:hover { opacity: .86; }
+.btn-add-new svg { width:14px; height:14px; stroke:#fff; fill:none; stroke-width:2.5; }
+
+.cms-toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: #fff; padding: 10px 20px;
+  border-radius: 20px; font-size: 13px; font-weight: 500;
+  opacity: 0; transition: all .25s; pointer-events: none; z-index: 300;
+}
+.cms-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ABOUT */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+.team-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px; text-align: center;
+}
+.team-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; margin: 0 auto 8px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 540px) {
+  .aud-grid { grid-template-columns: 1fr; }
+  #cms-panel { width: calc(100vw - 32px); right: 16px; bottom: 80px; }
+  .info-grid { grid-template-columns: 1fr; }
+  .form-2col { grid-template-columns: 1fr; }
+  .detail-hero { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <a class="logo" href="#" onclick="goTo('library');return false;">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 12h8M12 8v8"/></svg>
+    </div>
+    MigraineSup
+  </a>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="ค้นหาอาหารเสริม..." oninput="onSearch(this.value)">
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab" id="nt-library" onclick="goTo('library')">คลัง</button>
+    <button class="nav-tab" id="nt-research" onclick="goTo('research')">วิจัย</button>
+    <button class="nav-tab" id="nt-about" onclick="goTo('about')">เกี่ยวกับ</button>
+  </nav>
+  <button id="mode-btn" onclick="toggleMode()">
+    <svg viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+    <span id="mode-lbl">HCP mode</span>
+  </button>
+</header>
+
+<!-- ─── SCREENS ─── -->
+
+<!-- LANDING -->
+<div class="screen active" id="screen-landing">
+  <div class="landing-logo">
+    <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+  </div>
+  <h1 class="landing-title">ข้อมูลอาหารเสริม<br>สำหรับผู้ป่วยไมเกรน</h1>
+  <p class="landing-sub">ข้อมูลเชิงวิชาการจากโครงการ Capstone คณะเภสัชศาสตร์<br>เพื่อการศึกษาเท่านั้น · ไม่ใช่คำแนะนำทางการแพทย์</p>
+  <div class="aud-grid">
+    <div class="aud-card pub" onclick="enterMode('public')">
+      <div class="aud-icon">
+        <svg viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      </div>
+      <div class="aud-name">ประชาชนทั่วไป</div>
+      <div class="aud-desc">ภาษาไทย อ่านง่าย สำหรับผู้ป่วย<br>ครอบครัว และผู้สนใจทั่วไป</div>
+      <button class="aud-cta">เข้าสู่เว็บไซต์ →</button>
+    </div>
+    <div class="aud-card hcp" onclick="enterMode('hcp')">
+      <div class="aud-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+      </div>
+      <div class="aud-name">Healthcare Professional</div>
+      <div class="aud-desc">English · Scientific terminology<br>for pharmacists &amp; physicians</div>
+      <button class="aud-cta">Enter site →</button>
+    </div>
+  </div>
+  <div class="landing-stats">
+    <div style="text-align:center"><strong id="stat-count">6</strong>อาหารเสริม</div>
+    <div style="text-align:center"><strong>18+</strong>งานวิจัย</div>
+    <div style="text-align:center"><strong>2568</strong>อัปเดต</div>
+  </div>
+</div>
+
+<!-- LIBRARY -->
+<div class="screen" id="screen-library">
+  <div class="page">
+    <h1 class="page-title" id="lib-title">คลังอาหารเสริม</h1>
+    <p class="page-sub" id="lib-sub">เลือกอาหารเสริมเพื่อดูข้อมูลเพิ่มเติม</p>
+    <div class="filters" id="filter-bar">
+      <button class="chip chip-outline on" data-f="all" onclick="setFilter('all',this)">ทั้งหมด</button>
+      <button class="chip chip-outline" data-f="mineral" onclick="setFilter('mineral',this)">แร่ธาตุ</button>
+      <button class="chip chip-outline" data-f="vitamin" onclick="setFilter('vitamin',this)">วิตามิน</button>
+      <button class="chip chip-outline" data-f="herbal" onclick="setFilter('herbal',this)">สมุนไพร</button>
+      <button class="chip chip-outline" data-f="ev-a" onclick="setFilter('ev-a',this)">หลักฐาน A</button>
+      <button class="chip chip-outline" data-f="ev-b" onclick="setFilter('ev-b',this)">หลักฐาน B</button>
+    </div>
+    <div class="supp-grid" id="supp-grid">
+      <div class="no-results">กำลังโหลด...</div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="screen" id="screen-detail">
+  <div class="page">
+    <button class="back-link" onclick="goTo('library')">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      กลับไปคลัง
+    </button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- RESEARCH -->
+<div class="screen" id="screen-research">
+  <div class="page">
+    <h1 class="page-title" id="res-title">ฐานข้อมูลงานวิจัย</h1>
+    <p class="page-sub" id="res-sub">งานวิจัยและ RCT ที่สนับสนุนการใช้อาหารเสริมในไมเกรน</p>
+    <div id="research-list"></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="screen" id="screen-about">
+  <div class="page">
+    <h1 class="page-title">เกี่ยวกับโครงการ</h1>
+    <p class="page-sub">Capstone Project · คณะเภสัชศาสตร์ · 2568</p>
+    <div class="d-block" style="margin-bottom:12px">
+      <div class="d-label">วัตถุประสงค์</div>
+      <div class="d-text">รวบรวมและนำเสนอข้อมูลอาหารเสริมที่เกี่ยวข้องกับโรคไมเกรน อ้างอิงจากหลักฐานทางวิทยาศาสตร์ เพื่อให้ประชาชนทั่วไปและบุคลากรทางการแพทย์เข้าถึงข้อมูลที่ถูกต้องและเป็นปัจจุบัน</div>
+    </div>
+    <h3 style="font-size:16px;font-weight:600;margin-bottom:12px">ทีมงาน</h3>
+    <div class="team-grid" style="margin-bottom:20px">
+      <div class="team-card">
+        <div class="team-av" style="background:var(--pur-lt);color:var(--pur)">นศ.</div>
+        <div style="font-size:13px;font-weight:600">นศภ. ทีมวิจัย</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">ผู้จัดทำ</div>
+      </div>
+      <div class="team-card">
+        <div class="team-av" style="background:var(--teal-lt);color:var(--teal)">อจ.</div>
+        <div style="font-size:13px;font-weight:600">อ.เภสัชกร</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">ที่ปรึกษา</div>
+      </div>
+      <div class="team-card">
+        <div class="team-av" style="background:var(--coral-lt);color:var(--coral)">ตว.</div>
+        <div style="font-size:13px;font-weight:600">ผู้ตรวจสอบ</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">บุคลากรทางการแพทย์</div>
+      </div>
+    </div>
+    <div class="alert alert-warn">
+      <strong>คำเตือน:</strong> ข้อมูลในเว็บไซต์นี้มีวัตถุประสงค์เพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำทางการแพทย์ กรุณาปรึกษาแพทย์หรือเภสัชกรก่อนเริ่มใช้อาหารเสริมทุกชนิด
+    </div>
+  </div>
+</div>
+
+<!-- CMS FAB -->
+<button id="cms-toggle-btn" onclick="toggleCMS()" title="จัดการเนื้อหา (CMS)">
+  <svg viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+</button>
+
+<!-- CMS PANEL -->
+<div id="cms-panel">
+  <div class="cms-header">
+    <div class="cms-header-title">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      CMS — จัดการเนื้อหา
+    </div>
+    <button class="cms-close" onclick="toggleCMS()">
+      <svg viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cms-tabs">
+    <button class="cms-tab active" id="ctab-list" onclick="switchCMSTab('list')">รายการ</button>
+    <button class="cms-tab" id="ctab-edit" onclick="switchCMSTab('edit')">แก้ไข / เพิ่ม</button>
+    <button class="cms-tab" id="ctab-settings" onclick="switchCMSTab('settings')">ตั้งค่า</button>
+  </div>
+  <div class="cms-body">
+    <div id="cms-tab-list">
+      <div id="cms-item-list"></div>
+      <button class="btn-add-new" onclick="newItem()">
+        <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        เพิ่มอาหารเสริมใหม่
+      </button>
+    </div>
+    <div id="cms-tab-edit" style="display:none">
+      <form class="cms-form" onsubmit="saveItem(event)">
+        <div class="form-section-title">ข้อมูลพื้นฐาน</div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>ชื่อภาษาไทย *</label>
+            <input id="f-name-th" required placeholder="เช่น แมกนีเซียม ออกไซด์">
+          </div>
+          <div class="form-row">
+            <label>English name *</label>
+            <input id="f-name-en" required placeholder="Magnesium Oxide">
+          </div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>ประเภท</label>
+            <select id="f-cat">
+              <option value="mineral">แร่ธาตุ (Mineral)</option>
+              <option value="vitamin">วิตามิน (Vitamin)</option>
+              <option value="herbal">สมุนไพร (Herbal)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>ระดับหลักฐาน</label>
+            <select id="f-ev">
+              <option value="a">A — สูง</option>
+              <option value="b">B — ปานกลาง</option>
+              <option value="c">C — น้อย</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>ไอคอน (Emoji)</label>
+          <input id="f-icon" placeholder="💊" maxlength="4">
+        </div>
+
+        <div class="form-section-title">เนื้อหาสำหรับประชาชน (ภาษาไทย)</div>
+        <div class="form-row">
+          <label>คำอธิบายสั้น</label>
+          <input id="f-short-th" placeholder="อธิบายสั้น ๆ ว่าคืออะไร">
+        </div>
+        <div class="form-row">
+          <label>คำอธิบายละเอียด</label>
+          <textarea id="f-desc-th" placeholder="อธิบายเพิ่มเติมสำหรับประชาชน"></textarea>
+        </div>
+        <div class="form-row">
+          <label>ประโยชน์ต่อไมเกรน</label>
+          <textarea id="f-benefit-th" placeholder="ช่วยลดความถี่..."></textarea>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>ขนาดที่แนะนำ</label>
+            <input id="f-dose-th" placeholder="400–600 มก./วัน">
+          </div>
+          <div class="form-row">
+            <label>ระยะเวลา</label>
+            <input id="f-dur-th" placeholder="อย่างน้อย 3 เดือน">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>ข้อควรระวัง</label>
+          <textarea id="f-caution-th" placeholder="ข้อควรระวังสำหรับประชาชน"></textarea>
+        </div>
+
+        <div class="form-section-title">HCP Content (English)</div>
+        <div class="form-row">
+          <label>Short description (EN)</label>
+          <input id="f-short-en" placeholder="e.g. Ionic Mg salt for migraine prophylaxis">
+        </div>
+        <div class="form-row">
+          <label>Mechanism of action</label>
+          <textarea id="f-mech" placeholder="Inhibits cortical spreading depression..."></textarea>
+        </div>
+        <div class="form-row">
+          <label>Clinical evidence</label>
+          <textarea id="f-evidence" placeholder="Level A evidence. RCT by..."></textarea>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>Clinical dose</label>
+            <input id="f-dose-en" placeholder="400–600 mg/day">
+          </div>
+          <div class="form-row">
+            <label>Duration</label>
+            <input id="f-dur-en" placeholder="Min. 12 weeks">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Drug interactions</label>
+          <textarea id="f-interactions" placeholder="Chelates fluoroquinolones..."></textarea>
+        </div>
+        <div class="form-row">
+          <label>Pharmacist notes</label>
+          <textarea id="f-pharm" placeholder="Clinical recommendations..."></textarea>
+        </div>
+        <div class="form-row">
+          <label>References (one per line)</label>
+          <textarea id="f-refs" placeholder="Peikert A et al. Cephalalgia. 1996;16(4):257-63"></textarea>
+        </div>
+
+        <input type="hidden" id="f-id">
+        <div class="cms-actions">
+          <button type="button" class="btn-cancel" onclick="switchCMSTab('list')">ยกเลิก</button>
+          <button type="submit" class="btn-save">💾 บันทึก</button>
+        </div>
+      </form>
+    </div>
+    <div id="cms-tab-settings" style="display:none">
+      <div class="form-row" style="margin-bottom:12px">
+        <label>ชื่อเว็บไซต์</label>
+        <input id="set-sitename" value="MigraineSup">
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <label>คำอธิบายเว็บไซต์</label>
+        <textarea id="set-sitedesc" style="min-height:52px">ข้อมูลอาหารเสริมไมเกรน — เพื่อการศึกษาเท่านั้น</textarea>
+      </div>
+      <div class="form-row" style="margin-bottom:16px">
+        <label>อัปเดตล่าสุด</label>
+        <input id="set-updated" value="มีนาคม 2568">
+      </div>
+      <button class="btn-save" onclick="saveSettings()" style="width:100%;padding:9px;background:var(--teal);color:#fff;border:none;border-radius:var(--radius);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer">บันทึกการตั้งค่า</button>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">ข้อมูล CMS</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.8">
+          ข้อมูลทั้งหมดเก็บใน <code style="font-family:'DM Mono',monospace;font-size:11px;background:var(--bg);padding:1px 6px;border-radius:4px">localStorage</code><br>
+          ใช้ได้บน browser เดียวกัน · ไม่ต้องการ server<br>
+          เหมาะสำหรับ demo และ capstone project
+        </div>
+        <button onclick="exportData()" style="margin-top:10px;width:100%;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:inherit;cursor:pointer;color:var(--text)">📥 Export JSON (สำรองข้อมูล)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cms-toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ── DEFAULT DATA ─────────────────────────────── */
+const DEFAULT_SUPPLEMENTS = [
+  {
+    id:'magnesium', icon:'💊',
+    name_th:'แมกนีเซียม ออกไซด์', name_en:'Magnesium Oxide',
+    cat:'mineral', ev:'a',
+    short_th:'แร่ธาตุที่ช่วยลดความถี่ของไมเกรน',
+    short_en:'Ionic Mg salt for migraine prophylaxis',
+    pub:{
+      desc:'แมกนีเซียมเป็นแร่ธาตุจำเป็นที่ร่างกายต้องการ ช่วยให้เส้นประสาทและกล้ามเนื้อทำงานปกติ ผู้ที่เป็นไมเกรนมักมีระดับแมกนีเซียมต่ำกว่าคนทั่วไป',
+      benefit:'ช่วยลดจำนวนครั้งที่ปวดหัวต่อเดือน และลดความรุนแรงของอาการ',
+      dose:'400–600 มก./วัน พร้อมอาหาร', dur:'อย่างน้อย 3 เดือน',
+      caution:'อาจทำให้ท้องเสียเมื่อเพิ่งเริ่มกิน ระวังในผู้ที่มีโรคไต',
+      faq:[
+        {q:'ต้องรอนานแค่ไหนถึงเห็นผล?', a:'ส่วนใหญ่ต้องกินต่อเนื่อง 8–12 สัปดาห์'},
+        {q:'กินร่วมกับยาแก้ปวดได้ไหม?', a:'ได้ แต่ควรแจ้งเภสัชกรเสมอ'}
+      ]
+    },
+    hcp:{
+      desc:'Magnesium Oxide (MgO, CAS 1309-48-4) inhibits cortical spreading depression via NMDA receptor blockade and voltage-gated calcium channel inhibition.',
+      benefit:'Level A evidence (AAN/AHS 2012). Peikert et al. (1996, n=81): 41.6% vs 15.8% placebo reduction in attack frequency. NNT ~4–6.',
+      dose:'400–600 mg/day orally', dur:'Minimum 12 weeks',
+      interactions:'Chelates fluoroquinolones and tetracyclines (space 2h). Caution CrCl <30.',
+      pharmacist:'Prefer citrate/glycinate for GI tolerance. Oxide is cost-effective. Adjunctive only.',
+      refs:['Peikert A et al. Cephalalgia. 1996;16(4):257-63','Silberstein SD et al. Neurology. 2012;78(17):1337-45','Mauskop A et al. J Neural Transm. 2012;119:575-9']
+    }
+  },
+  {
+    id:'riboflavin', icon:'🌟',
+    name_th:'ไรโบฟลาวิน (วิตามิน บี 2)', name_en:'Riboflavin (Vitamin B2)',
+    cat:'vitamin', ev:'a',
+    short_th:'วิตามินที่ช่วยพลังงานในเซลล์สมอง',
+    short_en:'Mitochondrial energy metabolism support',
+    pub:{
+      desc:'ไรโบฟลาวินหรือวิตามินบี 2 ช่วยให้เซลล์สมองสร้างพลังงานได้ดีขึ้น ซึ่งเชื่อว่าเกี่ยวข้องกับการป้องกันไมเกรน',
+      benefit:'งานวิจัยพบว่าช่วยลดความถี่ของไมเกรนได้ประมาณ 50% ในผู้ที่ตอบสนองต่อการรักษา',
+      dose:'400 มก./วัน พร้อมอาหาร', dur:'อย่างน้อย 3 เดือน',
+      caution:'ปัสสาวะอาจเปลี่ยนเป็นสีเหลืองสดใส — ไม่เป็นอันตราย',
+      faq:[{q:'ปัสสาวะเหลืองน่ากังวลไหม?', a:'ไม่น่ากังวล เป็นผลปกติจากการที่ร่างกายขับส่วนเกินออกมา'}]
+    },
+    hcp:{
+      desc:'Riboflavin (B2) improves mitochondrial oxidative phosphorylation. Migraine pathophysiology involves impaired energy metabolism in cortical neurons.',
+      benefit:'Level A evidence. Schoenen et al. (1998, n=55): 400 mg/day reduced attack frequency. Responder rate ~59%.',
+      dose:'400 mg/day with food', dur:'3 months minimum',
+      interactions:'No significant drug interactions known.',
+      pharmacist:'Excellent safety profile. Use standalone or combined with magnesium. Monitor for non-response at 3 months.',
+      refs:['Schoenen J et al. Neurology. 1998;50(2):466-70','MacLennan SC et al. Cephalalgia. 2008;28(11):1154-61']
+    }
+  },
+  {
+    id:'coq10', icon:'⚡',
+    name_th:'โคเอนไซม์ คิว 10', name_en:'Coenzyme Q10',
+    cat:'vitamin', ev:'b',
+    short_th:'สารต้านอนุมูลอิสระและพลังงานเซลล์',
+    short_en:'Mitochondrial cofactor, antioxidant',
+    pub:{
+      desc:'CoQ10 เป็นสารที่ร่างกายสร้างขึ้นเองตามธรรมชาติ ช่วยให้เซลล์สร้างพลังงานและต้านอนุมูลอิสระ',
+      benefit:'ช่วยลดจำนวนวันที่ปวดหัวไมเกรนต่อเดือน โดยเฉพาะเมื่อใช้ร่วมกับแมกนีเซียมและไรโบฟลาวิน',
+      dose:'300 มก./วัน หรือ 100 มก. 3 ครั้ง/วัน', dur:'3–6 เดือน',
+      caution:'ราคาค่อนข้างสูง อาจมีปฏิกิริยากับยาต้านการแข็งตัวของเลือด',
+      faq:[{q:'ผู้ที่กินยา Statin ควรกิน CoQ10 ไหม?', a:'งานวิจัยบางส่วนแนะนำ เนื่องจากยา Statin อาจลดระดับ CoQ10 แต่ควรปรึกษาแพทย์ก่อน'}]
+    },
+    hcp:{
+      desc:'CoQ10 is an essential cofactor in the mitochondrial electron transport chain (Complex I, II, III). Deficiency impairs ATP synthesis and increases oxidative stress.',
+      benefit:'Level B evidence. Sandor et al. (2005, n=42): 300 mg/day reduced attack days by 48% vs 14% placebo.',
+      dose:'300 mg/day (or 100 mg TID)', dur:'3–6 months',
+      interactions:'May potentiate warfarin — monitor INR. Statins reduce endogenous CoQ10.',
+      pharmacist:'Ubiquinol has higher bioavailability in elderly. Combine with B2+Mg for synergistic effect.',
+      refs:['Sandor PS et al. Neurology. 2005;64(4):713-5']
+    }
+  },
+  {
+    id:'omega3', icon:'🐟',
+    name_th:'โอเมก้า 3', name_en:'Omega-3 Fatty Acids',
+    cat:'herbal', ev:'b',
+    short_th:'กรดไขมันจากปลา ลดการอักเสบ',
+    short_en:'EPA/DHA anti-inflammatory modulation',
+    pub:{
+      desc:'โอเมก้า 3 เป็นกรดไขมันไม่อิ่มตัวจากปลาทะเล ช่วยลดการอักเสบในร่างกาย',
+      benefit:'อาจช่วยลดความถี่และความรุนแรงของไมเกรนโดยลดการอักเสบในหลอดเลือดสมอง',
+      dose:'EPA+DHA 1–2 กรัม/วัน', dur:'3–6 เดือน',
+      caution:'อาจมีกลิ่นคาวปลา ระวังในผู้ที่กินยาละลายลิ่มเลือด',
+      faq:[{q:'ปลากับอาหารเสริมต่างกันไหม?', a:'กินปลา 2-3 ครั้ง/สัปดาห์ให้ผลใกล้เคียง แต่อาหารเสริมควบคุมปริมาณได้แน่นอนกว่า'}]
+    },
+    hcp:{
+      desc:'EPA and DHA modulate neuroinflammation by competitively inhibiting arachidonic acid conversion to pro-inflammatory prostaglandins.',
+      benefit:'Level B evidence. Multiple small RCTs and meta-analyses show modest but consistent frequency reduction.',
+      dose:'EPA+DHA ≥1 g/day; up to 3 g/day studied', dur:'3–6 months',
+      interactions:'Antiplatelet/anticoagulant potentiation at >3 g/day. Monitor with warfarin.',
+      pharmacist:'Enteric-coated reduces fishy aftertaste. Algal DHA available for vegetarians. Triglyceride form > ethyl ester bioavailability.',
+      refs:['Harel Z et al. Clin Pediatr. 2002;41(1):44-8','Ramsden CE et al. BMJ. 2021;374:n1448']
+    }
+  }
+];
+
+const DEFAULT_RESEARCH = [
+  {id:'r1',title:'Oral magnesium oxide prophylaxis of frequent migrainous headache',authors:'Peikert A, Wilimzig C, Köhne-Volland R',journal:'Cephalalgia 1996;16(4):257-63',ev:'a',supp:'magnesium',abstract:'Double-blind RCT (n=81). Mg 600 mg/day vs placebo over 12 weeks. Attack frequency reduced 41.6% vs 15.8% (p<0.05).'},
+  {id:'r2',title:'High-dose riboflavin as a prophylactic treatment of migraine',authors:'Schoenen J, Jacquy J, Lenaerts M',journal:'Neurology 1998;50(2):466-70',ev:'a',supp:'riboflavin',abstract:'RCT (n=55). Riboflavin 400 mg/day vs placebo. Responder rate 59% vs 15%. Attack frequency significantly reduced after 3 months.'},
+  {id:'r3',title:'Efficacy of coenzyme Q10 in migraine prophylaxis: a randomized controlled trial',authors:'Sandor PS et al.',journal:'Neurology 2005;64(4):713-5',ev:'b',supp:'coq10',abstract:'RCT (n=42). CoQ10 300 mg/day reduced attack days by 48% vs 14% placebo. Responder rate 47.6%.'},
+  {id:'r4',title:'Effect of omega-3 fatty acids on recurrent headaches in adolescents',authors:'Harel Z, Gascon G, Riggs S',journal:'Clin Pediatr 2002;41(1):44-8',ev:'b',supp:'omega3',abstract:'Open-label study. Fish oil supplementation led to significant reduction in headache frequency and severity at 2-month follow-up.'}
+];
+
+const DEFAULT_SETTINGS = {
+  siteName: 'MigraineSup',
+  siteDesc: 'ข้อมูลอาหารเสริมไมเกรน — เพื่อการศึกษาเท่านั้น',
+  updated: 'มีนาคม 2568'
+};
+
+/* ── STATE ───────────────────────────────────── */
+let mode = 'public';
+let activeFilter = 'all';
+let searchQ = '';
+let editingId = null;
+let cmsOpen = false;
+let activeCMSTab = 'list';
+
+function loadData() {
+  try {
+    const s = localStorage.getItem('ms_supplements');
+    return s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT_SUPPLEMENTS));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_SUPPLEMENTS)); }
+}
+function saveData(data) {
+  localStorage.setItem('ms_supplements', JSON.stringify(data));
+}
+function loadSettings() {
+  try {
+    const s = localStorage.getItem('ms_settings');
+    return s ? JSON.parse(s) : {...DEFAULT_SETTINGS};
+  } catch(e) { return {...DEFAULT_SETTINGS}; }
+}
+function saveSettings_() {
+  const settings = {
+    siteName: document.getElementById('set-sitename').value,
+    siteDesc: document.getElementById('set-sitedesc').value,
+    updated: document.getElementById('set-updated').value
+  };
+  localStorage.setItem('ms_settings', JSON.stringify(settings));
+  toast('บันทึกการตั้งค่าแล้ว ✓');
+}
+function saveSettings() { saveSettings_(); }
+
+/* ── NAVIGATION ──────────────────────────────── */
+function enterMode(m) {
+  mode = m;
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('cms-toggle-btn').style.display = 'flex';
+  updateModeUI();
+  goTo('library');
+}
+
+function goTo(scr) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + scr).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nt-' + scr);
+  if (nb) nb.classList.add('active');
+  if (scr === 'library') renderLibrary();
+  if (scr === 'research') renderResearch();
+}
+
+function updateModeUI() {
+  const isHCP = mode === 'hcp';
+  const btn = document.getElementById('mode-btn');
+  btn.className = isHCP ? 'mode-hcp-style' : 'mode-pub-style';
+  document.getElementById('mode-lbl').textContent = isHCP ? 'โหมดประชาชน' : 'HCP mode';
+  document.getElementById('lib-title').textContent = isHCP ? 'Supplement Library' : 'คลังอาหารเสริม';
+  document.getElementById('lib-sub').textContent = isHCP ? 'Evidence-based supplement information for healthcare professionals' : 'เลือกอาหารเสริมเพื่อดูข้อมูลเพิ่มเติม';
+  document.getElementById('res-title').textContent = isHCP ? 'Research Database' : 'ฐานข้อมูลงานวิจัย';
+  document.getElementById('res-sub').textContent = isHCP ? 'Key RCTs and clinical evidence supporting migraine supplement use' : 'งานวิจัยและ RCT ที่สนับสนุนการใช้อาหารเสริมในไมเกรน';
+  document.getElementById('search-input').placeholder = isHCP ? 'Search supplements...' : 'ค้นหาอาหารเสริม...';
+  document.getElementById('stat-count').textContent = loadData().length;
+  renderLibrary();
+}
+
+function toggleMode() {
+  mode = mode === 'public' ? 'hcp' : 'public';
+  updateModeUI();
+  if (!document.getElementById('screen-library').classList.contains('active')) goTo('library');
+}
+
+/* ── LIBRARY ─────────────────────────────────── */
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.chip').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderLibrary();
+}
+
+function onSearch(q) {
+  searchQ = q.toLowerCase().trim();
+  if (document.getElementById('screen-library').classList.contains('active')) renderLibrary();
+}
+
+function renderLibrary() {
+  const data = loadData();
+  const isHCP = mode === 'hcp';
+  const grid = document.getElementById('supp-grid');
+  const items = data.filter(s => {
+    const matchF = activeFilter === 'all' || s.cat === activeFilter || ('ev-' + s.ev) === activeFilter;
+    const matchQ = !searchQ || s.name_th.toLowerCase().includes(searchQ) || s.name_en.toLowerCase().includes(searchQ) || (isHCP ? s.short_en : s.short_th).toLowerCase().includes(searchQ);
+    return matchF && matchQ;
+  });
+
+  const catLabel = cat => ({mineral: isHCP?'Mineral':'แร่ธาตุ', vitamin: isHCP?'Vitamin':'วิตามิน', herbal: isHCP?'Herbal':'สมุนไพร'}[cat] || cat);
+  const catClass = cat => ({mineral:'tag-min', vitamin:'tag-vit', herbal:'tag-her'}[cat] || '');
+
+  if (!items.length) {
+    grid.innerHTML = '<div class="no-results">ไม่พบผลการค้นหา</div>';
+    return;
+  }
+  grid.innerHTML = items.map(s => `
+    <div class="supp-card" onclick="showDetail('${s.id}')">
+      <div class="supp-icon" style="background:${s.ev==='a'?'var(--green-lt)':'var(--amber-lt)'}">${s.icon || '💊'}</div>
+      <div class="supp-name">${isHCP ? s.name_en : s.name_th}</div>
+      <div class="supp-sub">${isHCP ? (s.short_en||'') : (s.short_th||'')}</div>
+      <div class="supp-tags">
+        <span class="tag tag-${s.ev}">${isHCP ? 'Level '+s.ev.toUpperCase() : 'หลักฐาน '+s.ev.toUpperCase()}</span>
+        <span class="tag ${catClass(s.cat)}">${catLabel(s.cat)}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ── DETAIL ──────────────────────────────────── */
+function showDetail(id) {
+  const data = loadData();
+  const s = data.find(x => x.id === id);
+  if (!s) return;
+  const isHCP = mode === 'hcp';
+  const settings = loadSettings();
+  const name = isHCP ? s.name_en : s.name_th;
+  const altName = isHCP ? s.name_th : s.name_en;
+  const evLabel = isHCP ? 'Level ' + s.ev.toUpperCase() + ' (AAN)' : 'หลักฐานระดับ ' + s.ev.toUpperCase();
+  const catLabel = {mineral:isHCP?'Mineral':'แร่ธาตุ',vitamin:isHCP?'Vitamin':'วิตามิน',herbal:isHCP?'Herbal':'สมุนไพร'}[s.cat] || s.cat;
+  const catClass = {mineral:'tag-min',vitamin:'tag-vit',herbal:'tag-her'}[s.cat] || '';
+  const iconBg = s.ev==='a' ? 'var(--green-lt)' : 'var(--amber-lt)';
+
+  let html = `<div class="detail-hero">
+    <div class="detail-icon" style="background:${iconBg}">${s.icon||'💊'}</div>
+    <div>
+      <div class="detail-title">${name}</div>
+      <div class="detail-en">${altName}</div>
+      <div class="detail-tags">
+        <span class="tag tag-${s.ev}">${evLabel}</span>
+        <span class="tag ${catClass}">${catLabel}</span>
+        <span class="tag ${isHCP?'tag-hcp':'tag-pub'}">${isHCP?'HCP mode':'โหมดประชาชน'}</span>
+      </div>
+    </div>
+  </div>`;
+
+  if (isHCP) {
+    const h = s.hcp || {};
+    html += block(isHCP ? 'Description' : 'คำอธิบาย', h.desc || '—');
+    html += block('Clinical evidence', h.benefit || '—');
+    html += `<div class="info-grid">
+      <div class="info-cell"><div class="info-lbl">Dose</div><div class="info-val">${h.dose||'—'}</div></div>
+      <div class="info-cell"><div class="info-lbl">Duration</div><div class="info-val">${h.dur||'—'}</div></div>
+    </div>`;
+    html += block('Drug interactions', h.interactions || '—');
+    html += `<div class="alert alert-info"><strong>Pharmacist notes:</strong> ${h.pharmacist||'—'}</div>`;
+    if (h.refs && h.refs.length) {
+      const refsArr = Array.isArray(h.refs) ? h.refs : h.refs.split('\n').filter(Boolean);
+      html += `<div class="d-block"><div class="d-label">Key references</div><ul class="ref-list">${refsArr.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+    }
+  } else {
+    const p = s.pub || {};
+    html += block('คำอธิบาย', p.desc || '—');
+    html += block('ประโยชน์ต่อไมเกรน', p.benefit || '—');
+    html += `<div class="info-grid">
+      <div class="info-cell"><div class="info-lbl">ขนาดที่แนะนำ</div><div class="info-val">${p.dose||'—'}</div></div>
+      <div class="info-cell"><div class="info-lbl">ระยะเวลา</div><div class="info-val">${p.dur||'—'}</div></div>
+    </div>`;
+    html += `<div class="alert alert-warn"><strong>ข้อควรระวัง:</strong> ${p.caution||'—'}</div>`;
+    if (p.faq && p.faq.length) {
+      html += `<div class="d-block"><div class="d-label">คำถามที่พบบ่อย</div>`;
+      p.faq.forEach((f, i) => {
+        html += `<div class="faq-item" onclick="toggleFaq(${i})">
+          <div class="faq-q">${f.q} <svg id="faqico_${i}" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg></div>
+          <div class="faq-a" id="faq_${i}">${f.a}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  }
+
+  html += `<div class="meta-footer">อัปเดต: ${settings.updated} · ผู้เขียน: นศภ. ทีมวิจัย · ผู้ตรวจสอบ: อ.เภสัชกร</div>`;
+  document.getElementById('detail-content').innerHTML = html;
+  goTo('detail');
+}
+
+function block(label, text) {
+  return `<div class="d-block"><div class="d-label">${label}</div><div class="d-text">${text}</div></div>`;
+}
+
+function toggleFaq(i) {
+  const el = document.getElementById('faq_' + i);
+  const ico = document.getElementById('faqico_' + i);
+  const open = el.style.display !== 'none' && el.style.display !== '';
+  el.style.display = open ? 'none' : 'block';
+  if (ico) ico.style.transform = open ? '' : 'rotate(180deg)';
+}
+
+/* ── RESEARCH ────────────────────────────────── */
+function renderResearch() {
+  const isHCP = mode === 'hcp';
+  const data = loadData();
+  const list = document.getElementById('research-list');
+  list.innerHTML = DEFAULT_RESEARCH.map(r => {
+    const supp = data.find(s => s.id === r.supp);
+    return `<div class="res-card">
+      <div class="res-title">${r.title}</div>
+      <div class="res-authors">${r.authors}</div>
+      <div class="res-journal">${r.journal}</div>
+      ${isHCP
+        ? `<div class="res-abstract">${r.abstract}</div>`
+        : `<div class="res-abstract">เกี่ยวข้องกับ: <strong>${supp ? supp.name_th : r.supp}</strong></div>`}
+    </div>`;
+  }).join('');
+}
+
+/* ── CMS ─────────────────────────────────────── */
+function toggleCMS() {
+  cmsOpen = !cmsOpen;
+  document.getElementById('cms-panel').style.display = cmsOpen ? 'block' : 'none';
+  if (cmsOpen) { renderCMSList(); loadSettingsForm(); }
+}
+
+function switchCMSTab(tab) {
+  activeCMSTab = tab;
+  ['list','edit','settings'].forEach(t => {
+    document.getElementById('ctab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('cms-tab-' + t).style.display = t === tab ? 'block' : 'none';
+  });
+}
+
+function renderCMSList() {
+  const data = loadData();
+  const container = document.getElementById('cms-item-list');
+  container.innerHTML = data.map(s => `
+    <div class="cms-list-item">
+      <div>
+        <div class="cms-item-name">${s.icon||'💊'} ${s.name_th}</div>
+        <div class="cms-item-sub">${s.name_en} · ${s.cat} · หลักฐาน ${s.ev.toUpperCase()}</div>
+      </div>
+      <div class="cms-item-actions">
+        <button class="cms-icon-btn" title="แก้ไข" onclick="editItem('${s.id}')">
+          <svg viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        </button>
+        <button class="cms-icon-btn del" title="ลบ" onclick="deleteItem('${s.id}')">
+          <svg viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function newItem() {
+  editingId = null;
+  clearForm();
+  switchCMSTab('edit');
+}
+
+function editItem(id) {
+  const data = loadData();
+  const s = data.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('f-id').value = id;
+  document.getElementById('f-name-th').value = s.name_th || '';
+  document.getElementById('f-name-en').value = s.name_en || '';
+  document.getElementById('f-cat').value = s.cat || 'mineral';
+  document.getElementById('f-ev').value = s.ev || 'a';
+  document.getElementById('f-icon').value = s.icon || '';
+  document.getElementById('f-short-th').value = s.short_th || '';
+  document.getElementById('f-short-en').value = s.short_en || '';
+  const p = s.pub || {};
+  document.getElementById('f-desc-th').value = p.desc || '';
+  document.getElementById('f-benefit-th').value = p.benefit || '';
+  document.getElementById('f-dose-th').value = p.dose || '';
+  document.getElementById('f-dur-th').value = p.dur || '';
+  document.getElementById('f-caution-th').value = p.caution || '';
+  const h = s.hcp || {};
+  document.getElementById('f-mech').value = h.desc || '';
+  document.getElementById('f-evidence').value = h.benefit || '';
+  document.getElementById('f-dose-en').value = h.dose || '';
+  document.getElementById('f-dur-en').value = h.dur || '';
+  document.getElementById('f-interactions').value = h.interactions || '';
+  document.getElementById('f-pharm').value = h.pharmacist || '';
+  const refs = h.refs || [];
+  document.getElementById('f-refs').value = Array.isArray(refs) ? refs.join('\n') : refs;
+  switchCMSTab('edit');
+}
+
+function deleteItem(id) {
+  if (!confirm('ลบอาหารเสริมนี้หรือไม่?')) return;
+  let data = loadData().filter(s => s.id !== id);
+  saveData(data);
+  renderCMSList();
+  renderLibrary();
+  document.getElementById('stat-count').textContent = data.length;
+  toast('ลบแล้ว ✓');
+}
+
+function clearForm() {
+  ['f-name-th','f-name-en','f-icon','f-short-th','f-short-en',
+   'f-desc-th','f-benefit-th','f-dose-th','f-dur-th','f-caution-th',
+   'f-mech','f-evidence','f-dose-en','f-dur-en','f-interactions','f-pharm','f-refs','f-id']
+  .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('f-cat').value = 'mineral';
+  document.getElementById('f-ev').value = 'a';
+}
+
+function saveItem(e) {
+  e.preventDefault();
+  const data = loadData();
+  const refsRaw = document.getElementById('f-refs').value.trim();
+  const refs = refsRaw ? refsRaw.split('\n').filter(Boolean) : [];
+  const item = {
+    id: editingId || 'supp_' + Date.now(),
+    name_th: document.getElementById('f-name-th').value.trim(),
+    name_en: document.getElementById('f-name-en').value.trim(),
+    cat: document.getElementById('f-cat').value,
+    ev: document.getElementById('f-ev').value,
+    icon: document.getElementById('f-icon').value.trim() || '💊',
+    short_th: document.getElementById('f-short-th').value.trim(),
+    short_en: document.getElementById('f-short-en').value.trim(),
+    pub: {
+      desc: document.getElementById('f-desc-th').value.trim(),
+      benefit: document.getElementById('f-benefit-th').value.trim(),
+      dose: document.getElementById('f-dose-th').value.trim(),
+      dur: document.getElementById('f-dur-th').value.trim(),
+      caution: document.getElementById('f-caution-th').value.trim(),
+      faq: []
+    },
+    hcp: {
+      desc: document.getElementById('f-mech').value.trim(),
+      benefit: document.getElementById('f-evidence').value.trim(),
+      dose: document.getElementById('f-dose-en').value.trim(),
+      dur: document.getElementById('f-dur-en').value.trim(),
+      interactions: document.getElementById('f-interactions').value.trim(),
+      pharmacist: document.getElementById('f-pharm').value.trim(),
+      refs
+    }
+  };
+
+  if (editingId) {
+    const idx = data.findIndex(s => s.id === editingId);
+    if (idx !== -1) data[idx] = item; else data.push(item);
+  } else {
+    data.push(item);
+  }
+  saveData(data);
+  renderCMSList();
+  renderLibrary();
+  document.getElementById('stat-count').textContent = data.length;
+  toast(editingId ? 'บันทึกการแก้ไขแล้ว ✓' : 'เพิ่มอาหารเสริมใหม่แล้ว ✓');
+  switchCMSTab('list');
+  editingId = null;
+}
+
+function loadSettingsForm() {
+  const s = loadSettings();
+  document.getElementById('set-sitename').value = s.siteName;
+  document.getElementById('set-sitedesc').value = s.siteDesc;
+  document.getElementById('set-updated').value = s.updated;
+}
+
+function exportData() {
+  const data = loadData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'migrainesup_data.json';
+  a.click();
+  toast('Export เสร็จแล้ว ✓');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+renderLibrary();
+</script>
+</body>
+</html>
